@@ -35,8 +35,8 @@
 
                 <div class="header-utils">
                     <!-- 모바일 메뉴 열기 -->
-                    <button type="button" id="menu-toggle-btn" class="menu-toggle-btn"
-                        aria-expanded="false" aria-controls="nav-list" aria-label="메뉴 열기">
+                    <button type="button" id="menu-toggle-btn" class="menu-toggle-btn" aria-expanded="false"
+                        aria-controls="nav-list" aria-label="메뉴 열기">
                         <span aria-hidden="true">☰</span>
                     </button>
                     <!-- 다크모드 / 라이트모드 -->
@@ -96,8 +96,7 @@
             <form id="search-form" novalidate>
                 <label for="nickname">캐릭터 닉네임</label>
                 <div class="input-group">
-                    <input type="text" id="nickname" name="nickname"
-                        placeholder="메이플 닉네임을 입력하세요"
+                    <input type="text" id="nickname" name="nickname" placeholder="메이플 닉네임을 입력하세요"
                         aria-describedby="status-message" required>
                     <button type="submit" id="search-btn">캐릭터 조회</button>
                 </div>
@@ -140,42 +139,62 @@
                     </div>
                 </div>
 
-                <!-- 숙제 현황 및 필터 영역 -->
+                <!-- 숙제 현황 및 필터 아코디언 영역 -->
                 <div class="char-tasks">
-                    <!-- 일일 숙제 목록 -->
-                    <div class="task-group">
+                    <!-- 일일 숙제 아코디언 -->
+                    <div class="task-group accordion-group">
                         <div class="task-group-header">
-                            <h4>일일 숙제</h4>
+                            <button type="button" class="accordion-trigger" data-accordion-trigger aria-expanded="true"
+                                aria-controls="panel-daily-quest">
+                                <span>일일 숙제</span>
+                                <span class="accordion-status-text">접기</span>
+                            </button>
                             <label for="completed-filter-checkbox" id="filter-label">
                                 <input type="checkbox" id="completed-filter-checkbox" checked>
                                 등록된 항목만 보기
                             </label>
                         </div>
-                        <div class="task-list" id="daily-quest-list"></div>
-                    </div>
-
-                    <!-- 주간 콘텐츠 목록 -->
-                    <div class="task-group">
-                        <h4>주간 콘텐츠</h4>
-                        <div class="task-list" id="weekly-contents-list"></div>
-                    </div>
-
-                    <!-- 주간 보스 목록 -->
-                    <div class="task-group">
-                        <h4 id="weekly-boss-title">주간 보스</h4>
-                        <div class="task-list" id="weekly-boss-list"></div>
-                    </div>
-
-                    <!-- 커스텀 숙제 그룹 -->
-                    <div class="task-group">
-                        <div class="task-group-header">
-                            <h4>나만의 커스텀 숙제</h4>
-                            <label for="custom-filter-checkbox" id="custom-filter-label" class="custom-filter-toggle">
-                                <input type="checkbox" id="custom-filter-checkbox" checked>
-                                커스텀 숙제 보기
-                            </label>
+                        <div id="panel-daily-quest" class="accordion-panel">
+                            <div class="task-list" id="daily-quest-list"></div>
                         </div>
-                        <div class="task-list" id="char-custom-task-list"></div>
+                    </div>
+
+                    <!-- 주간 콘텐츠 아코디언 -->
+                    <div class="task-group accordion-group">
+                        <button type="button" class="accordion-trigger" data-accordion-trigger aria-expanded="true"
+                            aria-controls="panel-weekly-contents">
+                            <span>주간 콘텐츠</span>
+                            <span class="accordion-status-text">접기</span>
+                        </button>
+                        <div id="panel-weekly-contents" class="accordion-panel">
+                            <div class="task-list" id="weekly-contents-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- 주간 보스 아코디언 -->
+                    <div class="task-group accordion-group">
+                        <button type="button" class="accordion-trigger" data-accordion-trigger aria-expanded="true"
+                            aria-controls="panel-weekly-boss">
+                            <span id="weekly-boss-title">주간 보스</span>
+                            <span class="accordion-status-text">접기</span>
+                        </button>
+                        <div id="panel-weekly-boss" class="accordion-panel">
+                            <div class="task-list" id="weekly-boss-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- 커스텀 숙제 아코디언 -->
+                    <div class="task-group accordion-group">
+                        <button type="button" class="accordion-trigger" data-accordion-trigger aria-expanded="true"
+                            aria-controls="panel-char-custom-task">
+
+                            <span>나만의 커스텀 숙제</span>
+                            <span class="accordion-status-text">접기</span>
+                        </button>
+
+                        <div id="panel-char-custom-task" class="accordion-panel">
+                            <div class="task-list" id="char-custom-task-list"></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -191,8 +210,7 @@
                     <label for="task-name">
                         숙제 / 콘텐츠 이름 <span class="required" aria-label="필수 입력">*</span>
                     </label>
-                    <input type="text" id="task-name" name="taskName"
-                        placeholder="예: 무릉도원 층수 클리어"
+                    <input type="text" id="task-name" name="taskName" placeholder="예: 무릉도원 층수 클리어"
                         aria-describedby="task-name-help name-error" required>
                     <small id="task-name-help" class="help-text">
                         <span aria-hidden="true">💡</span> 2자 이상, 특수문자 제외하고 입력해주세요. (현재 <span id="name-len">0</span>자)
@@ -213,8 +231,8 @@
                     <label for="boss-difficulty">
                         보스 난이도 선택 <span class="required" aria-label="필수 입력">*</span>
                     </label>
-                    <select id="boss-difficulty" name="bossDifficulty"
-                        aria-describedby="boss-diff-help boss-error" disabled>
+                    <select id="boss-difficulty" name="bossDifficulty" aria-describedby="boss-diff-help boss-error"
+                        disabled>
                         <option value="">난이도를 선택하세요</option>
                         <option value="easy">Easy (이지)</option>
                         <option value="normal">Normal (노말)</option>
@@ -260,7 +278,8 @@
                     </div>
 
                     <div id="custom-task-list" class="task-list"></div>
-                    <p id="custom-task-empty-msg" class="empty-msg" role="status" aria-live="polite" style="display: none;"></p>
+                    <p id="custom-task-empty-msg" class="empty-msg" role="status" aria-live="polite"
+                        style="display: none;"></p>
                 </div>
             </form>
         </section>
@@ -311,9 +330,8 @@
     </footer>
 
     <!-- 접속 시 숙제 알림 팝업 -->
-    <div id="custom-alarm-modal" class="modal-overlay"
-        role="dialog" aria-modal="true" aria-labelledby="modal-title"
-        style="display: none;">
+    <div id="custom-alarm-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title"
+        aria-hidden="true" style="display: none;">
         <div class="modal-card">
             <div class="modal-header">
                 <h3 id="modal-title"><span aria-hidden="true">🔔</span> 메이플 투두 숙제 알림</h3>

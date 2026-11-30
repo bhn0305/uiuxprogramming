@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initSpaNavigation();
     renderFavorites(); // 저장된 즐겨찾기 목록 불러오기
     initCustomTaskFilters(); // 나만의 숙제 필터 및 목록 렌더링 초기화
+    initReusableAccordions(); // 공통 아코디언 초기화
 });
 
 // ==========================================
@@ -239,12 +240,9 @@ const filterLabel = document.getElementById('filter-label');
 if (completedFilterCheckbox) {
     completedFilterCheckbox.addEventListener('change', (e) => {
         const isChecked = e.target.checked;
-        if (isChecked) {
-            filterLabel.style.color = "var(--primary-color)";
-            filterLabel.style.fontWeight = "bold";
-        } else {
-            filterLabel.style.color = "var(--text-sub)";
-            filterLabel.style.fontWeight = "normal";
+        if (filterLabel) {
+            filterLabel.style.color = isChecked ? "var(--primary-color)" : "var(--text-sub)";
+            filterLabel.style.fontWeight = isChecked ? "bold" : "normal";
         }
         if (cachedSchedulerData) {
             renderAllTasks(cachedSchedulerData, isChecked);
@@ -263,7 +261,12 @@ if (searchForm) {
     searchForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         const nickname = nicknameInput.value.trim();
-        if (!nickname) return;
+        if (!nickname) {
+    statusMessage.textContent = '❌ 캐릭터 닉네임을 입력해주세요.';
+    statusMessage.style.color = '#e63946';
+    nicknameInput.focus();
+    return;
+}
 
         cachedSchedulerData = null;
         const dailyListContainer = document.getElementById('daily-quest-list');
@@ -278,7 +281,7 @@ if (searchForm) {
         statusMessage.textContent = `⏳ '${nickname}' 캐릭터 정보와 스케줄러를 조회하는 중입니다...`;
 
         try {
-            const response = await fetch(`https://mapletodo.onrender.com/api/character?nickname=${nickname}`);
+            const response = await fetch(`https://mapletodo.onrender.com/api/character?nickname=${encodeURIComponent(nickname)}`);
             const data = await response.json();
 
             if (response.ok) {
@@ -312,7 +315,7 @@ if (searchForm) {
             charCard.style.display = 'none';
         } finally {
             searchBtn.disabled = false;
-            searchBtn.textContent = '조회';
+            searchBtn.textContent = '캐릭터 조회';
         }
     });
 }
@@ -328,7 +331,8 @@ function renderAllTasks(schedulerData, onlyRegistered) {
             chip.className = `task-chip ${isCompleted ? 'completed' : ''}`;
             let displayText = item.content_name;
             if (item.content_name === '몬스터파크') displayText = `몬스터파크 (${item.now_count}/${item.max_count})`;
-            chip.innerHTML = `<span>${displayText}</span>`;
+            chip.setAttribute('aria-label', `${displayText}${isCompleted ? ', 완료됨' : ', 미완료'}`);
+            chip.innerHTML = `<span>${displayText}${isCompleted ? ' [완료]' : ' [미완료]'}</span>`;
             dailyListContainer.appendChild(chip);
         });
     }
@@ -345,7 +349,8 @@ function renderAllTasks(schedulerData, onlyRegistered) {
                 displayText = `${content.content_name} (${content.now_count}/${content.max_count})`;
             }
             chip.className = `task-chip ${isCompleted ? 'completed' : ''}`;
-            chip.innerHTML = `<span>${displayText}</span>`;
+            chip.setAttribute('aria-label', `${displayText}${isCompleted ? ', 완료됨' : ', 미완료'}`);
+            chip.innerHTML = `<span>${displayText}${isCompleted ? ' [완료]' : ' [미완료]'}</span>`;
             weeklyContentsListContainer.appendChild(chip);
         });
     }
@@ -419,14 +424,16 @@ function renderFavorites() {
         return;
     }
     favorites.forEach(nickname => {
-        const chip = document.createElement('div');
-        chip.className = 'favorite-chip';
-        chip.innerHTML = `<span>👤 ${nickname}</span>`;
-        chip.addEventListener('click', () => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'favorite-chip';
+        button.setAttribute('aria-label', `${nickname} 캐릭터 조회`);
+        button.innerHTML = `<span aria-hidden="true">👤</span> <span>${nickname}</span>`;
+        button.addEventListener('click', () => {
             nicknameInput.value = nickname;
-            searchBtn.click();
+            searchForm.requestSubmit();
         });
-        favoriteListContainer.appendChild(chip);
+        favoriteListContainer.appendChild(button);
     });
 }
 
@@ -637,6 +644,7 @@ function renderCustomTasks() {
         `;
 
         const deleteBtn = chip.querySelector('.delete-task-btn');
+        deleteBtn.setAttribute('aria-label', `${task.name} 숙제 삭제`);
         deleteBtn.addEventListener('click', () => {
             savedTasks.splice(index, 1);
             localStorage.setItem('maple_custom_tasks', JSON.stringify(savedTasks));
@@ -644,21 +652,6 @@ function renderCustomTasks() {
         });
 
         customTaskListContainer.appendChild(chip);
-    });
-}
-
-// 캐릭터 조회 시 커스텀 숙제 렌더링
-const customFilterCheckbox = document.getElementById('custom-filter-checkbox');
-const customFilterLabel = document.getElementById('custom-filter-label');
-
-if (customFilterCheckbox) {
-    customFilterCheckbox.addEventListener('change', (e) => {
-        const isChecked = e.target.checked;
-        customFilterLabel.style.color = isChecked ? "var(--primary-color)" : "var(--text-sub)";
-        const currentName = charName.textContent.trim();
-        if (currentName && currentName !== '닉네임') {
-            renderCustomTasksForCharacter(currentName);
-        }
     });
 }
 
@@ -677,8 +670,6 @@ function renderCustomTasksForCharacter(characterName) {
 
     customTaskGroupWrapper.style.display = 'block';
     container.innerHTML = '';
-
-    if (customFilterCheckbox && !customFilterCheckbox.checked) return;
 
     const savedTasks = JSON.parse(localStorage.getItem('maple_custom_tasks') || '[]');
     const completionMap = JSON.parse(localStorage.getItem(`maple_task_status_${characterName}`) || '{}');
@@ -718,11 +709,22 @@ function renderCustomTasksForCharacter(characterName) {
             </span>
         `;
 
+        chip.setAttribute('role', 'button');
+        chip.setAttribute('tabindex', '0');
+        chip.setAttribute('aria-pressed', String(isCompleted));
+        chip.setAttribute('aria-label', `[${categoryLabel}] ${task.name}, ${isCompleted ? '완료됨' : '미완료'}`);
+
         chip.addEventListener('click', () => {
             const currentStatus = completionMap[index] || false;
             completionMap[index] = !currentStatus;
             localStorage.setItem(`maple_task_status_${characterName}`, JSON.stringify(completionMap));
             renderCustomTasksForCharacter(characterName);
+        });
+        chip.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                chip.click();
+            }
         });
 
         container.appendChild(chip);
@@ -766,6 +768,7 @@ function checkAndShowAlarmModal() {
     });
 
     modal.style.display = 'flex';
+    modal.removeAttribute('aria-hidden');
 
     const closeBtn = document.getElementById('modal-close-btn');
     const confirmBtn = document.getElementById('modal-confirm-btn');
@@ -781,6 +784,9 @@ function checkAndShowAlarmModal() {
         });
     }
 
+    const previousFocus = document.activeElement;
+    if (confirmBtn) confirmBtn.focus();
+
     const closeModalHandler = () => {
         const now = new Date().getTime();
         if (hideTodayCheckbox && hideTodayCheckbox.checked) {
@@ -791,75 +797,26 @@ function checkAndShowAlarmModal() {
             localStorage.setItem('maple_alarm_hide_until', expireTime);
         }
         modal.style.display = 'none';
+        modal.setAttribute('aria-hidden', 'true');
+        if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
+        document.removeEventListener('keydown', handleModalKeydown);
     };
+
+    const handleModalKeydown = (event) => {
+        if (event.key === 'Escape') closeModalHandler();
+        if (event.key === 'Tab') {
+            const focusable = [...modal.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')];
+            if (!focusable.length) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
+    };
+    document.addEventListener('keydown', handleModalKeydown);
 
     if (closeBtn) closeBtn.onclick = closeModalHandler;
     if (confirmBtn) confirmBtn.onclick = closeModalHandler;
-}
-
-// renderAllTasks() 내 완료 칩 문구/기호 병기 예시
-const statusSuffix = isCompleted ? ' [완료]' : ' [미완료]';
-chip.setAttribute('aria-label', `${displayText}${isCompleted ? ', 완료됨' : ', 미완료'}`);
-chip.innerHTML = `<span>${displayText}${statusSuffix}</span>`;
-
-// renderFavorites() 내 키보드 접근 가능한 버튼 렌더링
-favorites.forEach(nickname => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'favorite-chip';
-    btn.setAttribute('aria-label', `${nickname} 캐릭터 조회`);
-    btn.innerHTML = `<span aria-hidden="true">👤</span> <span>${nickname}</span>`;
-    btn.addEventListener('click', () => {
-        nicknameInput.value = nickname;
-        searchForm.requestSubmit();
-    });
-    favoriteListContainer.appendChild(btn);
-});
-
-// renderCustomTasks() 내 삭제 버튼 명확한 이름 제공
-const deleteBtn = chip.querySelector('.delete-task-btn');
-deleteBtn.setAttribute('aria-label', `${task.name} 숙제 삭제`);
-
-// renderCustomTasksForCharacter() 내 키보드 토글 지원
-chip.setAttribute('role', 'button');
-chip.setAttribute('tabindex', '0');
-chip.setAttribute('aria-pressed', String(isCompleted));
-chip.setAttribute('aria-label', `[${categoryLabel}] ${task.name}, ${isCompleted ? '완료됨' : '미완료'}`);
-chip.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        chip.click();
-    }
-});
-
-// 모달 열기 시 초점 이동 및 Escape 처리 보완
-// checkAndShowAlarmModal() 내부에서 모달 표시 후:
-const confirmBtn = document.getElementById('modal-confirm-btn');
-if (confirmBtn) confirmBtn.focus();
-
-
-// 재사용 가능한 모달 제어기
-let lastModalOpener = null;
-
-function openAccessibleModal(modalEl, openerEl = null) {
-    if (!modalEl) return;
-    lastModalOpener = openerEl || document.activeElement;
-    modalEl.style.display = 'flex';
-    modalEl.removeAttribute('aria-hidden');
-
-    const focusTarget = modalEl.querySelector('button, [href], input, select, [tabindex]:not([tabindex="-1"])');
-    if (focusTarget) focusTarget.focus();
-}
-
-function closeAccessibleModal(modalEl) {
-    if (!modalEl) return;
-    modalEl.style.display = 'none';
-    modalEl.setAttribute('aria-hidden', 'true');
-
-    if (lastModalOpener && typeof lastModalOpener.focus === 'function') {
-        lastModalOpener.focus();
-        lastModalOpener = null;
-    }
 }
 
 // 재사용 가능한 아코디언 초기화 (페이지 내 여러 영역에 공통 적용)
@@ -887,21 +844,3 @@ function initReusableAccordions(root = document) {
         });
     });
 }
-
-// 알림 숨김 기간 테스트용 초기화 버튼
-// const resetAlarmTimerBtn = document.getElementById('reset-alarm-timer-btn');
-// if (resetAlarmTimerBtn) {
-//     resetAlarmTimerBtn.onclick = () => {
-//         localStorage.removeItem('maple_alarm_hide_until');
-//         const savedTasks = JSON.parse(localStorage.getItem('maple_custom_tasks') || '[]');
-//         const alarmTasks = savedTasks.filter(task => task.alarm === true);
-
-//         if (alarmTasks.length === 0) {
-//             alert('⚠️ 알림 팝업에 띄울 숙제가 없습니다!\n👉 [나만의 숙제 관리] 탭에서 "접속 시 숙제 알림 팝업 받기" 체크박스를 켠 후 숙제를 새로 등록해 주세요.');
-//             return;
-//         }
-
-//         alert('✨ 알림 숨김 기한이 초기화되었습니다! 모달 창을 띄웁니다.');
-//         checkAndShowAlarmModal();
-//     };
-// }
