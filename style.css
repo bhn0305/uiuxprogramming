@@ -929,6 +929,54 @@ select:focus-visible,
     margin-top: 8px;
 }
 
+/* 재사용 아코디언 컴포넌트 */
+.accordion-group {
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background-color: var(--card-bg);
+    overflow: hidden;
+}
+
+.accordion-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+}
+
+.accordion-trigger:hover {
+    background-color: var(--nav-bg);
+    color: var(--primary-color);
+}
+
+.accordion-status-text {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-sub);
+}
+
+.accordion-trigger[aria-expanded="true"] .accordion-status-text {
+    color: var(--primary-color);
+}
+
+.accordion-panel {
+    padding: 12px 16px 16px;
+    border-top: 1px solid var(--border-color);
+}
+
+.accordion-panel[hidden] {
+    display: none;
+}
+
 
 /* ==========================================
    모바일 반응형 레이아웃 및 사이드 메뉴

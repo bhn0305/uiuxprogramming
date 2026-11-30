@@ -838,6 +838,56 @@ const confirmBtn = document.getElementById('modal-confirm-btn');
 if (confirmBtn) confirmBtn.focus();
 
 
+// 재사용 가능한 모달 제어기
+let lastModalOpener = null;
+
+function openAccessibleModal(modalEl, openerEl = null) {
+    if (!modalEl) return;
+    lastModalOpener = openerEl || document.activeElement;
+    modalEl.style.display = 'flex';
+    modalEl.removeAttribute('aria-hidden');
+
+    const focusTarget = modalEl.querySelector('button, [href], input, select, [tabindex]:not([tabindex="-1"])');
+    if (focusTarget) focusTarget.focus();
+}
+
+function closeAccessibleModal(modalEl) {
+    if (!modalEl) return;
+    modalEl.style.display = 'none';
+    modalEl.setAttribute('aria-hidden', 'true');
+
+    if (lastModalOpener && typeof lastModalOpener.focus === 'function') {
+        lastModalOpener.focus();
+        lastModalOpener = null;
+    }
+}
+
+// 재사용 가능한 아코디언 초기화 (페이지 내 여러 영역에 공통 적용)
+function initReusableAccordions(root = document) {
+    const triggers = root.querySelectorAll('[data-accordion-trigger]');
+    triggers.forEach((trigger) => {
+        if (trigger.dataset.accordionBound === 'true') return;
+        trigger.dataset.accordionBound = 'true';
+
+        const panelId = trigger.getAttribute('aria-controls');
+        const panel = panelId ? document.getElementById(panelId) : null;
+        if (!panel) return;
+
+        trigger.addEventListener('click', () => {
+            const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+            const nextExpanded = !isExpanded;
+
+            trigger.setAttribute('aria-expanded', String(nextExpanded));
+            panel.hidden = !nextExpanded;
+
+            const statusEl = trigger.querySelector('.accordion-status-text');
+            if (statusEl) {
+                statusEl.textContent = nextExpanded ? '접기' : '펼치기';
+            }
+        });
+    });
+}
+
 // 알림 숨김 기간 테스트용 초기화 버튼
 // const resetAlarmTimerBtn = document.getElementById('reset-alarm-timer-btn');
 // if (resetAlarmTimerBtn) {
