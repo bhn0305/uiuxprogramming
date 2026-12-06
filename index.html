@@ -410,13 +410,15 @@
 
 
     <!-- API Key 설정 모달 -->
+
+    <!-- API Key 설정 모달 -->
     <div id="api-key-modal" class="api-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="api-modal-title"
         aria-hidden="true">
 
         <div class="api-modal-card">
 
             <div class="api-modal-header">
-                <h3 id="api-modal-title">API Key</h3>
+                <h3 id="api-modal-title">API Key 등록</h3>
 
                 <button type="button" id="api-modal-close" class="api-modal-close" aria-label="닫기">
                     &times;
@@ -425,35 +427,33 @@
 
             <div class="api-modal-body">
 
+                <!-- API Key 발급 안내 -->
                 <div class="api-guide-notice">
-                    <ul>
-                        <li>
-                            <a href="https://openapi.nexon.com/ko/" target="_blank" rel="noopener noreferrer">
-                                API Key 발급 페이지 바로가기 &gt;
-                            </a>
-                        </li>
-                        <li>서비스 단계로 애플리케이션을 등록해야 합니다.</li>
-                        <li>
-                            발급한 API Key는 본인의 브라우저에 저장되며
-                            캐릭터 조회 시 사용됩니다.
-                        </li>
-                    </ul>
+
+                    <a href="https://openapi.nexon.com/ko/" target="_blank" rel="noopener noreferrer"
+                        class="api-guide-button">
+                        <span>API Key 발급 페이지 바로가기</span>
+                        <span aria-hidden="true">↗</span>
+                    </a>
 
                     <a href="#section-guide" id="api-guide-link" class="api-guide-link">
                         API Key 발급 방법 자세히 보기 →
                     </a>
+
                 </div>
 
+                <!-- API Key 입력 -->
                 <label for="api-key-input" class="api-key-label">
-                    발급받은 API Key
+                    발급받은 API Key를 입력해 주세요.
                 </label>
 
-                <input type="password" id="api-key-input" placeholder="발급받은 API Key 입력" autocomplete="off"
+                <input type="password" id="api-key-input" placeholder="API Key 입력" autocomplete="off"
                     spellcheck="false">
 
                 <p id="api-key-status" class="api-key-status" role="status" aria-live="polite">
                 </p>
 
+                <!-- 버튼 -->
                 <div class="api-modal-buttons">
 
                     <button type="button" id="api-key-recent-btn">
@@ -466,23 +466,26 @@
 
                 </div>
 
-                <!-- 테스트 계정 로그인 -->
+                <!-- 테스트 계정 -->
                 <div class="api-test-login">
+
                     <div class="api-test-divider">
                         테스트용 계정
                     </div>
 
                     <button type="button" id="api-test-login-btn">
-                        <span>🎓</span>
+                        <span aria-hidden="true">🎓</span>
                         테스트 계정으로 로그인
                     </button>
 
                     <p>조교 및 서비스 테스트용 계정입니다.</p>
+
                 </div>
 
             </div>
         </div>
     </div>
+
 
 
     <!-- 접속 시 숙제 알림 팝업 -->
