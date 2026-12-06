@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderFavorites(); // 저장된 즐겨찾기 목록 불러오기
     initCustomTaskFilters(); // 나만의 숙제 필터 및 목록 렌더링 초기화
     initReusableAccordions(); // 공통 아코디언 초기화
+    initApiKeyModal(); // API Key 설정
 });
 
 // ==========================================
@@ -257,68 +258,156 @@ const charName = document.getElementById('char-name');
 const charLevel = document.getElementById('char-level');
 const charClass = document.getElementById('char-class');
 
+
 if (searchForm) {
     searchForm.addEventListener('submit', async (event) => {
         event.preventDefault();
-        const nickname = nicknameInput.value.trim();
-        if (!nickname) {
-    statusMessage.textContent = '❌ 캐릭터 닉네임을 입력해주세요.';
-    statusMessage.style.color = '#e63946';
-    nicknameInput.focus();
-    return;
-}
 
+        const nickname = nicknameInput.value.trim();
+
+        if (!nickname) {
+            statusMessage.textContent = '❌ 캐릭터 닉네임을 입력해주세요.';
+            statusMessage.style.color = '#e63946';
+            nicknameInput.focus();
+            return;
+        }
+
+        // 기존 조회 데이터 초기화
         cachedSchedulerData = null;
+
         const dailyListContainer = document.getElementById('daily-quest-list');
         const weeklyContentsListContainer = document.getElementById('weekly-contents-list');
         const weeklyBossListContainer = document.getElementById('weekly-boss-list');
+
         if (dailyListContainer) dailyListContainer.innerHTML = '';
         if (weeklyContentsListContainer) weeklyContentsListContainer.innerHTML = '';
         if (weeklyBossListContainer) weeklyBossListContainer.innerHTML = '';
 
         searchBtn.disabled = true;
         searchBtn.textContent = '조회 중...';
-        statusMessage.textContent = `⏳ '${nickname}' 캐릭터 정보와 스케줄러를 조회하는 중입니다...`;
+
+        statusMessage.textContent =
+            `⏳ '${nickname}' 캐릭터 정보와 스케줄러를 조회하는 중입니다...`;
 
         try {
-            const response = await fetch(`https://mapletodo.onrender.com/api/character?nickname=${encodeURIComponent(nickname)}`);
-            const data = await response.json();
 
-            if (response.ok) {
-                statusMessage.textContent = `🎉 '${nickname}' 캐릭터 조회 및 스케줄러 연동 완료!`;
-                const basicData = data.basic;
-                const schedulerData = data.scheduler;
+            // 현재 계정 유형 확인
+            const testMode = isTestAccount();
+            const apiKey = testMode ? '' : getApiKey();
 
-                charImg.src = basicData.character_image || '';
-                charName.textContent = basicData.character_name;
-                charLevel.textContent = `Lv.${basicData.character_level}`;
-                charClass.textContent = basicData.character_class;
+            // 일반 계정인데 API Key가 없는 경우
+            if (!testMode && !apiKey) {
 
-                updateFavoriteButtonState(basicData.character_name);
+                const modal = document.getElementById('api-key-modal');
 
-                if (schedulerData) {
-                    cachedSchedulerData = schedulerData;
-                    const onlyRegistered = completedFilterCheckbox ? completedFilterCheckbox.checked : true;
-                    renderAllTasks(schedulerData, onlyRegistered);
+                if (modal) {
+                    modal.style.display = 'flex';
+                    modal.setAttribute('aria-hidden', 'false');
                 }
 
-                renderCustomTasksForCharacter(basicData.character_name);
-                charCard.style.display = 'flex';
-            } else {
-                let errorMsg = data.error || '존재하지 않거나 정보를 찾을 수 없는 닉네임입니다.';
-                statusMessage.textContent = `❌ 조회 실패: ${errorMsg}`;
-                charCard.style.display = 'none';
+                statusMessage.textContent =
+                    'API Key를 먼저 등록해주세요.';
+
+                statusMessage.style.color = '#e63946';
+
+                return;
             }
+
+            // 요청 헤더 설정
+            const headers = {};
+
+            if (testMode) {
+                // 테스트 계정은 서버의 .env API Key 사용
+                headers['x-test-mode'] = 'true';
+            } else {
+                // 일반 계정은 본인 API Key 사용
+                headers['x-nxopen-api-key'] = apiKey;
+            }
+
+            // 서버 요청
+            const response = await fetch(
+                `https://mapletodo.onrender.com/api/character?nickname=${encodeURIComponent(nickname)}`,
+                {
+                    method: 'GET',
+                    headers
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+
+                const errorMsg =
+                    typeof data.error === 'string'
+                        ? data.error
+                        : data.error?.message || JSON.stringify(data.error);
+
+                statusMessage.textContent = `❌ 조회 실패: ${errorMsg}`;
+                statusMessage.style.color = '#e63946';
+
+                console.error('API 조회 실패 상세:', {
+                    status: response.status,
+                    data: data
+                });
+
+                charCard.style.display = 'none';
+                return;
+            }
+
+            // 캐릭터 정보 표시
+            const basicData = data.basic;
+            const schedulerData = data.scheduler;
+
+            if (!basicData) {
+                throw new Error('캐릭터 정보를 불러오지 못했습니다.');
+            }
+
+            statusMessage.textContent =
+                `🎉 '${nickname}' 캐릭터 조회 및 스케줄러 연동 완료!`;
+
+            statusMessage.style.color = 'var(--primary-color)';
+
+            charImg.src = basicData.character_image || '';
+            charName.textContent = basicData.character_name;
+            charLevel.textContent = `Lv.${basicData.character_level}`;
+            charClass.textContent = basicData.character_class;
+
+            updateFavoriteButtonState(basicData.character_name);
+
+            if (schedulerData) {
+                cachedSchedulerData = schedulerData;
+
+                const onlyRegistered = completedFilterCheckbox
+                    ? completedFilterCheckbox.checked
+                    : true;
+
+                renderAllTasks(schedulerData, onlyRegistered);
+            }
+
+            renderCustomTasksForCharacter(basicData.character_name);
+
+            charCard.style.display = 'flex';
+
         } catch (error) {
-            statusMessage.textContent = '🚨 서버 연결 오류가 발생했습니다.';
-            console.error(error);
+
+            statusMessage.textContent =
+                `🚨 서버 연결 오류: ${error.message}`;
+
+            statusMessage.style.color = '#e63946';
+
+            console.error('캐릭터 조회 오류:', error);
+
             charCard.style.display = 'none';
+
         } finally {
+
             searchBtn.disabled = false;
             searchBtn.textContent = '캐릭터 조회';
+
         }
     });
 }
+
 
 function renderAllTasks(schedulerData, onlyRegistered) {
     const dailyListContainer = document.getElementById('daily-quest-list');
@@ -844,3 +933,237 @@ function initReusableAccordions(root = document) {
         });
     });
 }
+
+
+// ==========================================
+// API Key 저장 및 관리
+// ==========================================
+
+const API_KEY_STORAGE = 'maple_nexon_api_key';
+const TEST_MODE_STORAGE = 'maple_test_account';
+
+// 저장된 API Key 가져오기
+function getApiKey() {
+    return localStorage.getItem(API_KEY_STORAGE) || '';
+}
+
+// 테스트 계정 여부 확인
+function isTestAccount() {
+    return localStorage.getItem(TEST_MODE_STORAGE) === 'true';
+}
+
+// API Key 모달 초기화
+function initApiKeyModal() {
+
+    const modal = document.getElementById('api-key-modal');
+    const openBtn = document.getElementById('api-key-open-btn');
+    const closeBtn = document.getElementById('api-modal-close');
+
+    const keyInput = document.getElementById('api-key-input');
+    const recentBtn = document.getElementById('api-key-recent-btn');
+    const saveBtn = document.getElementById('api-key-save-btn');
+    const testLoginBtn = document.getElementById('api-test-login-btn');
+
+    const status = document.getElementById('api-key-status');
+
+    // 필수 요소 확인
+    if (
+        !modal ||
+        !openBtn ||
+        !closeBtn ||
+        !keyInput ||
+        !recentBtn ||
+        !saveBtn ||
+        !testLoginBtn ||
+        !status
+    ) {
+        console.error('API Key 설정 요소를 찾을 수 없습니다.');
+        return;
+    }
+
+    // ==========================================
+    // 모달 열기
+    // ==========================================
+
+    function openModal() {
+
+        modal.style.display = 'flex';
+        modal.setAttribute('aria-hidden', 'false');
+
+        keyInput.value = '';
+        status.textContent = '';
+
+        setTimeout(() => keyInput.focus(), 100);
+    }
+
+    // ==========================================
+    // 모달 닫기
+    // ==========================================
+
+    function closeModal() {
+
+        modal.style.display = 'none';
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+    // API Key 발급 방법 자세히 보기
+    const guideLink = document.getElementById('api-guide-link');
+
+    if (guideLink) {
+        guideLink.addEventListener('click', (event) => {
+            event.preventDefault();
+
+            // API Key 모달 닫기
+            closeModal();
+
+            // 이용방법 섹션으로 이동
+            switchSection('section-guide', true);
+
+            // 페이지 상단으로 이동
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    }
+
+    openBtn.addEventListener('click', openModal);
+
+    closeBtn.addEventListener('click', closeModal);
+
+    // 배경 클릭
+    modal.addEventListener('click', (event) => {
+
+        if (event.target === modal) {
+            closeModal();
+        }
+
+    });
+
+    // ESC 키
+    document.addEventListener('keydown', (event) => {
+
+        if (
+            event.key === 'Escape' &&
+            modal.style.display === 'flex'
+        ) {
+            closeModal();
+        }
+
+    });
+
+    // ==========================================
+    // 최근 입력한 API Key 사용
+    // ==========================================
+
+    recentBtn.addEventListener('click', () => {
+
+        const savedKey = getApiKey();
+
+        if (!savedKey) {
+
+            status.textContent = '저장된 API Key가 없습니다.';
+            status.style.color = '#e63946';
+
+            return;
+        }
+
+        keyInput.value = savedKey;
+
+        status.textContent = '저장된 API Key를 불러왔습니다.';
+        status.style.color = '#16a34a';
+
+    });
+
+    // ==========================================
+    // 일반 사용자 API Key 저장
+    // ==========================================
+
+    saveBtn.addEventListener('click', () => {
+
+        const apiKey = keyInput.value.trim();
+
+        if (!apiKey) {
+
+            status.textContent = 'API Key를 입력해주세요.';
+            status.style.color = '#e63946';
+
+            keyInput.focus();
+
+            return;
+        }
+
+        try {
+
+            localStorage.setItem(API_KEY_STORAGE, apiKey);
+
+            // 테스트 계정에서 일반 계정으로 전환
+            localStorage.removeItem(TEST_MODE_STORAGE);
+
+            openBtn.textContent = '🔑 API Key 설정 완료';
+
+            status.textContent = 'API Key가 저장되었습니다.';
+            status.style.color = '#16a34a';
+
+            setTimeout(closeModal, 700);
+
+        } catch (error) {
+
+            status.textContent = '브라우저 저장에 실패했습니다.';
+            status.style.color = '#e63946';
+
+            console.error(error);
+
+        }
+
+    });
+
+    // ==========================================
+    // 테스트 계정 로그인
+    // ==========================================
+
+    testLoginBtn.addEventListener('click', () => {
+
+        try {
+
+            // 테스트 계정 모드 저장
+            localStorage.setItem(TEST_MODE_STORAGE, 'true');
+
+            status.textContent = '테스트 계정으로 로그인되었습니다.';
+            status.style.color = '#16a34a';
+
+            openBtn.textContent = '🎓 테스트 계정';
+
+            setTimeout(closeModal, 700);
+
+        } catch (error) {
+
+            status.textContent = '계정 설정 저장에 실패했습니다.';
+            status.style.color = '#e63946';
+
+            console.error(error);
+
+        }
+
+    });
+
+    // ==========================================
+    // 새로고침 후 계정 상태 복원
+    // ==========================================
+
+    if (isTestAccount()) {
+
+        openBtn.textContent = '🎓 테스트 계정';
+
+    } else if (getApiKey()) {
+
+        openBtn.textContent = '🔑 API Key 설정 완료';
+
+    } else {
+
+        openBtn.textContent = '🔑 API Key';
+
+    }
+
+}
+

@@ -39,6 +39,9 @@
                         aria-controls="nav-list" aria-label="메뉴 열기">
                         <span aria-hidden="true">☰</span>
                     </button>
+                    <button type="button" id="api-key-open-btn" class="api-key-open-btn">
+                        🔑 API Key
+                    </button>
                     <!-- 다크모드 / 라이트모드 -->
                     <button type="button" id="theme-toggle" aria-label="다크모드 전환">
                         <span aria-hidden="true">🌙</span> Dark
@@ -312,14 +315,90 @@
         </section>
 
         <!-- 이용 방법 섹션 -->
+
+        <!-- 이용 방법 섹션 -->
         <section id="section-guide" class="spa-section" aria-labelledby="heading-guide">
-            <h2 id="heading-guide">이용 방법</h2>
-            <ol class="guide-list">
-                <li>조회할 메이플 캐릭터의 닉네임을 입력합니다.</li>
-                <li>체크박스를 이용해 인게임에 등록된 숙제와 전체 목록을 자유롭게 전환합니다.</li>
-                <li>오늘의 숙제 완료 여부와 보스 토벌 현황을 깔끔하게 확인합니다.</li>
-            </ol>
+
+            <h2 id="heading-guide">API Key 발급 방법</h2>
+
+            <!-- 1단계 -->
+            <div class="api-guide-step">
+                <h3>1. 넥슨 오픈 API 웹사이트 접속하기</h3>
+
+                <ol class="guide-list">
+                    <li>
+                        <a href="https://openapi.nexon.com/ko/" target="_blank" rel="noopener noreferrer">
+                            넥슨 오픈 API 사이트
+                        </a>에 접속한 뒤 로그인합니다.
+                    </li>
+                    <li>
+                        마이 페이지 → Nexon Open API → 애플리케이션 등록을 클릭합니다.
+                    </li>
+                </ol>
+
+                <img src="./assets/images/help1.png" alt="넥슨 오픈 API 애플리케이션 등록 메뉴" class="api-guide-image">
+            </div>
+
+            <!-- 2단계 -->
+            <div class="api-guide-step">
+                <h3>2. 애플리케이션 등록하기</h3>
+
+                <ol class="guide-list">
+                    <li>Open API 서비스 이용약관에 동의합니다.</li>
+                    <li>애플리케이션 정보를 아래와 같이 입력합니다.</li>
+                </ol>
+
+                <ul class="api-guide-details">
+                    <li><strong>게임 선택:</strong> 메이플스토리</li>
+                    <li><strong>애플리케이션 타입:</strong> 개발 단계</li>
+                    <li><strong>대표 언어:</strong> 한국어</li>
+                    <li><strong>출시할 서비스명:</strong> 예) 메이플 투두</li>
+                </ul>
+
+                <img src="./assets/images/help2.png" alt="넥슨 오픈 API 애플리케이션 등록 화면" class="api-guide-image">
+            </div>
+
+            <!-- 3단계 -->
+            <div class="api-guide-step">
+                <h3>3. 발급한 API Key 확인하기</h3>
+
+                <ol class="guide-list">
+                    <li>
+                        마이 페이지 → 애플리케이션 목록으로 이동합니다.
+                    </li>
+                    <li>
+                        등록한 서비스명을 클릭합니다.
+                    </li>
+                </ol>
+
+                <img src="./assets/images/help3.png" alt="등록한 애플리케이션 목록 화면" class="api-guide-image">
+            </div>
+
+            <!-- 4단계 -->
+            <div class="api-guide-step">
+                <h3>4. API Key 확인하기</h3>
+
+                <ol class="guide-list">
+                    <li>애플리케이션 상세 페이지로 이동합니다.</li>
+                    <li>기본 정보에서 발급된 API Key를 확인합니다.</li>
+                </ol>
+
+                <img src="./assets/images/help4.png" alt="애플리케이션 상세 페이지의 API Key" class="api-guide-image">
+            </div>
+
+            <div class="api-guide-complete">
+                <p>API Key 발급이 완료되었습니다!</p>
+                <p>
+                    메이플 투두 상단의 API Key 버튼을 눌러
+                    발급받은 키를 입력하고 저장해주세요.
+                </p>
+                <button type="button" class="api-guide-return-btn" onclick="switchSection('section-register', true)">
+                    캐릭터 등록 화면으로 돌아가기
+                </button>
+            </div>
+
         </section>
+
     </main>
 
     <!-- 하단 푸터 영역 -->
@@ -328,6 +407,83 @@
             <p>© 2026 메이플 투두 (Maple To-Do)</p>
         </div>
     </footer>
+
+
+    <!-- API Key 설정 모달 -->
+    <div id="api-key-modal" class="api-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="api-modal-title"
+        aria-hidden="true">
+
+        <div class="api-modal-card">
+
+            <div class="api-modal-header">
+                <h3 id="api-modal-title">API Key</h3>
+
+                <button type="button" id="api-modal-close" class="api-modal-close" aria-label="닫기">
+                    &times;
+                </button>
+            </div>
+
+            <div class="api-modal-body">
+
+                <div class="api-guide-notice">
+                    <ul>
+                        <li>
+                            <a href="https://openapi.nexon.com/ko/" target="_blank" rel="noopener noreferrer">
+                                API Key 발급 페이지 바로가기 &gt;
+                            </a>
+                        </li>
+                        <li>서비스 단계로 애플리케이션을 등록해야 합니다.</li>
+                        <li>
+                            발급한 API Key는 본인의 브라우저에 저장되며
+                            캐릭터 조회 시 사용됩니다.
+                        </li>
+                    </ul>
+
+                    <a href="#section-guide" id="api-guide-link" class="api-guide-link">
+                        API Key 발급 방법 자세히 보기 →
+                    </a>
+                </div>
+
+                <label for="api-key-input" class="api-key-label">
+                    발급받은 API Key
+                </label>
+
+                <input type="password" id="api-key-input" placeholder="발급받은 API Key 입력" autocomplete="off"
+                    spellcheck="false">
+
+                <p id="api-key-status" class="api-key-status" role="status" aria-live="polite">
+                </p>
+
+                <div class="api-modal-buttons">
+
+                    <button type="button" id="api-key-recent-btn">
+                        최근 입력한 Key 사용
+                    </button>
+
+                    <button type="button" id="api-key-save-btn">
+                        저장
+                    </button>
+
+                </div>
+
+                <!-- 테스트 계정 로그인 -->
+                <div class="api-test-login">
+                    <div class="api-test-divider">
+                        테스트용 계정
+                    </div>
+
+                    <button type="button" id="api-test-login-btn">
+                        <span>🎓</span>
+                        테스트 계정으로 로그인
+                    </button>
+
+                    <p>조교 및 서비스 테스트용 계정입니다.</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
 
     <!-- 접속 시 숙제 알림 팝업 -->
     <div id="custom-alarm-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title"
