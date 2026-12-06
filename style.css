@@ -1684,3 +1684,55 @@ select:focus-visible,
 }
 
 
+/* ==========================================
+   모바일 숙제 목록 가로 넘침 방지
+   ========================================== */
+@media (max-width: 768px) {
+
+    /* 캐릭터 숙제 영역 너비 제한 */
+    .char-tasks {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    /* 숙제 그룹 너비 제한 */
+    .task-group,
+    .task-group-header,
+    .accordion-group,
+    .accordion-panel {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    /* 숙제 목록 줄바꿈 */
+    .task-list {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        gap: 8px;
+    }
+
+    /* 숙제 항목 글자 줄바꿈 */
+    .task-chip {
+        min-width: 0;
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    /* 아코디언 제목 줄바꿈 */
+    .accordion-trigger {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .accordion-trigger > span:first-child {
+        overflow-wrap: anywhere;
+    }
+}
+
+
+
