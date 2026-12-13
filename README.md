@@ -5,7 +5,7 @@
 - **서비스 이름:** 메이플 투두 (Maple To-Do)
 - **최종 배포 주소:** https://bhn0305.github.io/uiuxprogramming/
 - **GitHub 저장소 주소:** https://github.com/bhn0305/uiuxprogramming
-- **14주차 개선 기록 링크:** GitHub 저장소의 README.md 업데이트 내역 항목
+- **14주차 개선 기록 링크:** https://github.com/bhn0305/uiuxprogramming/blob/master/README.md#3-14%EC%A3%BC%EC%B0%A8-%EC%9D%B4%ED%9B%84-%EA%B3%A0%EC%B9%9C-%EB%82%B4%EC%9A%A9
 
 ## 2. 서비스 소개와 이용 방법
 
