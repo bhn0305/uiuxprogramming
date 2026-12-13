@@ -514,59 +514,88 @@ function renderAllTasks(schedulerData, onlyRegistered) {
     // ==========================================
     // 주간 보스
     // ==========================================
+
     const weeklyBossListContainer = document.getElementById('weekly-boss-list');
     const weeklyBossTitle = document.getElementById('weekly-boss-title');
 
-    if (weeklyBossListContainer) {
-
-        if (
-            weeklyBossTitle &&
-            schedulerData.weekly_boss_clear_count !== undefined
-        ) {
+    if (weeklyBossListContainer && schedulerData.boss_contents) {
+        if (weeklyBossTitle && schedulerData.weekly_boss_clear_count !== undefined) {
             weeklyBossTitle.textContent =
                 `주간 보스 (${schedulerData.weekly_boss_clear_count}/${schedulerData.weekly_boss_clear_limit_count})`;
         }
 
         weeklyBossListContainer.innerHTML = '';
 
-        const bossContents = Array.isArray(schedulerData.boss_contents)
-            ? schedulerData.boss_contents
-            : [];
-
-        const filteredBosses = bossContents.filter(boss =>
-            boss.cycle === 'bossWeekly' &&
-            (!onlyRegistered || boss.registration_flag === 'true')
+        const weeklyBosses = schedulerData.boss_contents.filter(
+            boss => boss.cycle === 'bossWeekly'
         );
 
-        if (filteredBosses.length === 0) {
-            showEmptyMessage(weeklyBossListContainer);
-        } else {
-            filteredBosses.forEach(boss => {
+        // 같은 이름의 보스끼리 그룹화
+        const bossGroups = {};
 
-                const chip = document.createElement('div');
-                const isCompleted = boss.complete_flag === 'true';
+        weeklyBosses.forEach(boss => {
+            if (!bossGroups[boss.content_name]) {
+                bossGroups[boss.content_name] = [];
+            }
+            bossGroups[boss.content_name].push(boss);
+        });
 
+        // 등록된 난이도와 실제 완료 난이도 비교
+        weeklyBosses.forEach(boss => {
+            if (onlyRegistered && boss.registration_flag !== 'true') return;
+
+            const sameBoss = bossGroups[boss.content_name];
+
+            const isRegistered = boss.registration_flag === 'true';
+            const isCompleted = boss.complete_flag === 'true';
+
+            // 등록된 난이도와 다른 난이도로 완료했는지 확인
+            const completedOtherDifficulty = isRegistered &&
+                !isCompleted &&
+                sameBoss.some(other =>
+                    other.difficulty !== boss.difficulty &&
+                    other.complete_flag === 'true'
+                );
+
+            const chip = document.createElement('div');
+
+            if (completedOtherDifficulty) {
+                chip.className = 'task-chip boss-chip difficulty-mismatch';
+                chip.setAttribute(
+                    'data-tooltip',
+                    '다른 난이도의 보스를 클리어하였습니다.'
+                );
+                chip.setAttribute(
+                    'aria-label',
+                    `${boss.content_name}, 등록 난이도와 다른 난이도로 완료됨`
+                );
+            } else {
                 chip.className = `task-chip boss-chip ${isCompleted ? 'completed' : ''}`;
+                chip.setAttribute(
+                    'aria-label',
+                    `${boss.content_name}${isCompleted ? ', 완료됨' : ', 미완료'}`
+                );
+            }
 
-                let badgeClass = 'normal';
+            let badgeClass = 'normal';
 
-                if (boss.difficulty === 'easy') badgeClass = 'easy';
-                else if (boss.difficulty === 'normal') badgeClass = 'normal';
-                else if (boss.difficulty === 'hard') badgeClass = 'hard';
-                else if (boss.difficulty === 'chaos') badgeClass = 'chaos';
-                else if (boss.difficulty === 'extreme') badgeClass = 'extreme';
+            if (boss.difficulty === 'easy') badgeClass = 'easy';
+            else if (boss.difficulty === 'normal') badgeClass = 'normal';
+            else if (boss.difficulty === 'hard') badgeClass = 'hard';
+            else if (boss.difficulty === 'chaos') badgeClass = 'chaos';
+            else if (boss.difficulty === 'extreme') badgeClass = 'extreme';
 
-                const badgeText = (boss.difficulty || 'normal').charAt(0).toUpperCase();
+            const badgeText = boss.difficulty.charAt(0).toUpperCase();
 
-                chip.innerHTML = `
-                    <span class="badge ${badgeClass}">${badgeText}</span>
-                    <span>${boss.content_name || '이름 없음'}</span>
-                `;
+            chip.innerHTML = `
+            <span class="badge ${badgeClass}">${badgeText}</span>
+            <span>${boss.content_name}</span>
+        `;
 
-                weeklyBossListContainer.appendChild(chip);
-            });
-        }
+            weeklyBossListContainer.appendChild(chip);
+        });
     }
+
 }
 
 

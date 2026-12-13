@@ -2155,3 +2155,44 @@ select:focus-visible,
     background-color: transparent;
     color: var(--primary-color);
 }
+
+/* 난이도가 다른 보스 클리어 표시 */
+.task-chip.difficulty-mismatch {
+    position: relative;
+    background-color: #fff3bf !important;
+    border: 1px solid #f0c419 !important;
+    color: #795500 !important;
+}
+
+/* 다크모드 */
+[data-theme="dark"] .task-chip.difficulty-mismatch {
+    background-color: rgba(255, 193, 7, 0.18) !important;
+    border-color: #f0c419 !important;
+    color: #ffda6a !important;
+}
+
+/* 마우스 오버 안내 말풍선 */
+.task-chip.difficulty-mismatch::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translateX(-50%);
+    padding: 8px 12px;
+    background-color: #333;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+    border-radius: 6px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 100;
+    transition: opacity 0.2s ease;
+}
+
+.task-chip.difficulty-mismatch:hover::after {
+    opacity: 1;
+    visibility: visible;
+}
