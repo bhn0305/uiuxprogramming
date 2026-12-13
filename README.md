@@ -73,6 +73,6 @@
 
 ## 5. 함께 낼 자료
 
-- **최종 점검표 링크:** /최종 사이트 점검표.txt
+- **최종 점검표 링크:** https://github.com/bhn0305/uiuxprogramming/blob/main/최종%20사이트%20점검표.txt
 - **대표 화면 또는 시연 링크:** https://bhn0305.github.io/uiuxprogramming/
 - **이미지·아이콘 등 사용 자료 출처:** 없음
