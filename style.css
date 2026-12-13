@@ -124,7 +124,14 @@ header {
     border-left: 1px solid var(--border-color);
 }
 
-#theme-toggle {
+#theme-toggle,
+.api-key-open-btn {
+    box-sizing: border-box;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     background-color: transparent;
     color: var(--text-main);
     border: 1px solid var(--border-color);
@@ -532,33 +539,31 @@ form button[type="submit"]:hover {
     min-width: 280px;
 }
 
-/* 숙제 그룹 헤더 정렬 */
+/* 일일 숙제 헤더: 제목 / 필터 / 접기 순서 */
 .task-group-header {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
+    min-width: 0;
     margin: 0;
-    padding: 0;
+    padding: 0 16px;
 }
 
-.task-group-header .accordion-trigger {
-    flex: 1;
-    width: auto;
+.daily-group-title {
+    flex: 1 1 auto;
     min-width: 0;
-    padding: 12px 16px;
-    margin: 0;
+    font-weight: 700;
+    color: var(--text-main);
 }
 
 #filter-label {
     display: inline-flex;
     align-items: center;
-    justify-content: flex-end;
-    gap: 5px;
-    flex-shrink: 0;
+    gap: 6px;
+    flex: 0 0 auto;
     margin: 0;
-    font-size: 0.8rem;
     color: var(--text-sub);
+    font-size: 0.8rem;
     white-space: nowrap;
     cursor: pointer;
 }
@@ -567,16 +572,16 @@ form button[type="submit"]:hover {
     margin: 0;
 }
 
-/* 모바일에서는 헤더가 좁아져도 정렬 유지 */
-@media (max-width: 480px) {
-    .task-group-header {
-        gap: 6px;
-    }
+.task-group-header .accordion-trigger {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 12px 0 12px 8px;
+}
 
-    #filter-label {
-        font-size: 0.7rem;
-    }
-
+.task-group-header .accordion-trigger > .accordion-status-text {
+    flex: 0 0 auto;
 }
 
 .task-list {
@@ -601,6 +606,19 @@ form button[type="submit"]:hover {
     word-break: break-all;
 }
 
+/* 일일 숙제 / 주간 보스 데이터 없음 안내 */
+.task-empty-message {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    color: var(--text-sub);
+    background: var(--bg-color);
+    border: 1px dashed var(--border-color);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    text-align: center;
+}
 
 .badge {
     display: inline-block;
@@ -1205,6 +1223,47 @@ select:focus-visible,
         width: 100%;
         text-align: center;
     }
+
+    /* 캐릭터 숙제 목록의 모바일 가로 넘침 방지 */
+    .char-card,
+    .char-tasks,
+    .task-group,
+    .task-group-header,
+    .accordion-panel {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .char-tasks {
+        width: 100%;
+    }
+
+    .task-list {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .task-chip {
+        min-width: 0;
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .task-group-header {
+        gap: 8px;
+        padding: 0 10px;
+    }
+
+    #filter-label {
+        gap: 4px;
+        font-size: 0.7rem;
+    }
+
+    .task-group-header .accordion-trigger {
+        padding-left: 4px;
+    }
 }
 
 /* PC에서는 모바일 메뉴 버튼과 사이드 메뉴 닫기 버튼 숨김 */
@@ -1246,7 +1305,6 @@ select:focus-visible,
         animation-iteration-count: 1 !important;
     }
 }
-
 
 
 /* ==========================================
@@ -1685,54 +1743,415 @@ select:focus-visible,
 
 
 /* ==========================================
-   모바일 숙제 목록 가로 넘침 방지
+   서비스 소개 페이지 리뉴얼
    ========================================== */
-@media (max-width: 768px) {
 
-    /* 캐릭터 숙제 영역 너비 제한 */
-    .char-tasks {
-        width: 100%;
-        min-width: 0;
-        max-width: 100%;
+#section-intro {
+    overflow: hidden;
+}
+
+/* 메인 소개 영역 */
+.intro-hero {
+    padding: 36px;
+    text-align: center;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+}
+
+.intro-eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: var(--primary-color);
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.intro-hero h2 {
+    margin: 0 0 16px;
+    border: none;
+    font-size: clamp(1.6rem, 3vw, 2.2rem);
+    line-height: 1.4;
+}
+
+.intro-hero > p {
+    max-width: 680px;
+    margin: 0 auto;
+    color: var(--text-sub);
+    line-height: 1.8;
+}
+
+.intro-hero-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 24px 0 30px;
+}
+
+.intro-primary-btn,
+.intro-secondary-btn {
+    min-height: 46px;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.intro-primary-btn {
+    border: 1px solid var(--primary-color);
+    background: var(--primary-color);
+    color: #fff;
+}
+
+.intro-primary-btn:hover {
+    filter: brightness(0.93);
+}
+
+.intro-secondary-btn {
+    border: 1px solid var(--border-color);
+    background: var(--nav-bg);
+    color: var(--text-main);
+}
+
+.intro-secondary-btn:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.intro-main-image {
+    display: block;
+    width: 100%;
+    max-width: 850px;
+    height: auto;
+    margin: 0 auto;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+}
+
+/* 주요 특징 */
+.intro-feature-summary {
+    margin-top: 36px;
+}
+
+.intro-feature-summary > h3,
+.intro-guide-heading h3 {
+    margin: 0 0 20px;
+    color: var(--text-main);
+    font-size: 1.5rem;
+}
+
+.intro-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.intro-summary-card {
+    padding: 24px 18px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+
+.intro-summary-icon {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 28px;
+}
+
+.intro-summary-card h4 {
+    margin: 0 0 10px;
+    color: var(--text-main);
+    font-size: 1.05rem;
+}
+
+.intro-summary-card p {
+    margin: 0;
+    color: var(--text-sub);
+    font-size: 0.92rem;
+    line-height: 1.7;
+}
+
+/* 이용 방법 전체 */
+.intro-guide {
+    margin-top: 50px;
+}
+
+.intro-guide-heading {
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.intro-guide-heading h3 {
+    margin-bottom: 10px;
+}
+
+.intro-guide-heading > p {
+    margin: 0;
+    color: var(--text-sub);
+    line-height: 1.7;
+}
+
+/* 이용 방법 카드 */
+.intro-guide-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: 30px;
+    margin-bottom: 20px;
+    padding: 28px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+
+.intro-guide-text {
+    min-width: 0;
+}
+
+.intro-step {
+    display: inline-block;
+    margin-bottom: 10px;
+    color: var(--primary-color);
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.intro-guide-text h4 {
+    margin: 0 0 16px;
+    color: var(--text-main);
+    font-size: 1.25rem;
+}
+
+.intro-guide-text p,
+.intro-guide-text li {
+    color: var(--text-sub);
+    font-size: 0.96rem;
+    line-height: 1.85;
+}
+
+.intro-guide-text p {
+    margin: 0 0 12px;
+}
+
+.intro-guide-text ul {
+    padding-left: 22px;
+    margin: 8px 0 14px;
+}
+
+.intro-guide-card figure {
+    min-width: 0;
+    margin: 0;
+}
+
+.intro-guide-card figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+}
+
+.intro-guide-card figcaption {
+    margin-top: 9px;
+    color: var(--text-sub);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+/* 닉네임 규칙 */
+.intro-rule-box {
+    margin-top: 18px;
+    padding: 16px 18px;
+    background: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 9px;
+}
+
+.intro-rule-box strong {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-main);
+}
+
+.intro-rule-box ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+/* 링크와 안내 버튼 */
+.intro-text-link,
+.intro-text-button {
+    display: inline-block;
+    margin: 7px 12px 0 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--primary-color);
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+}
+
+.intro-text-link:hover,
+.intro-text-button:hover {
+    filter: brightness(0.85);
+}
+
+/* 마지막 안내 */
+.intro-guide-footer {
+    margin-top: 35px;
+    padding: 32px 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    text-align: center;
+}
+
+.intro-guide-footer h3 {
+    margin: 0 0 10px;
+    color: var(--text-main);
+}
+
+.intro-guide-footer p {
+    margin: 0 0 20px;
+    color: var(--text-sub);
+    line-height: 1.7;
+}
+
+/* 태블릿 */
+@media (max-width: 900px) {
+    .intro-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    /* 숙제 그룹 너비 제한 */
-    .task-group,
-    .task-group-header,
-    .accordion-group,
-    .accordion-panel {
-        min-width: 0;
-        max-width: 100%;
+    .intro-guide-card {
+        grid-template-columns: 1fr;
+        gap: 20px;
     }
 
-    /* 숙제 목록 줄바꿈 */
-    .task-list {
-        display: flex;
-        flex-wrap: wrap;
-        width: 100%;
-        min-width: 0;
+    .intro-guide-card figure img {
         max-width: 100%;
-        gap: 8px;
-    }
-
-    /* 숙제 항목 글자 줄바꿈 */
-    .task-chip {
-        min-width: 0;
-        max-width: 100%;
-        white-space: normal;
-        overflow-wrap: anywhere;
-    }
-
-    /* 아코디언 제목 줄바꿈 */
-    .accordion-trigger {
-        min-width: 0;
-        max-width: 100%;
-    }
-
-    .accordion-trigger > span:first-child {
-        overflow-wrap: anywhere;
     }
 }
 
+/* 모바일 */
+@media (max-width: 600px) {
+    #section-intro {
+        padding: 18px;
+    }
 
+    .intro-hero {
+        padding: 25px 16px;
+    }
 
+    .intro-hero h2 {
+        font-size: 1.45rem;
+    }
+
+    .intro-hero > p {
+        font-size: 0.92rem;
+    }
+
+    .intro-hero-buttons {
+        flex-direction: column;
+    }
+
+    .intro-hero-buttons button {
+        width: 100%;
+    }
+
+    .intro-feature-summary {
+        margin-top: 28px;
+    }
+
+    .intro-feature-summary > h3 {
+        font-size: 1.3rem;
+    }
+
+    .intro-summary-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .intro-summary-card {
+        padding: 18px;
+    }
+
+    .intro-guide {
+        margin-top: 35px;
+    }
+
+    .intro-guide-heading h3 {
+        font-size: 1.35rem;
+    }
+
+    .intro-guide-card {
+        gap: 18px;
+        padding: 20px 16px;
+    }
+
+    .intro-guide-text h4 {
+        font-size: 1.12rem;
+    }
+
+    .intro-guide-text p,
+    .intro-guide-text li {
+        font-size: 0.92rem;
+    }
+
+    .intro-guide-card figcaption {
+        font-size: 0.8rem;
+    }
+
+    .intro-guide-footer {
+        padding: 26px 16px;
+    }
+
+    .intro-guide-footer h3 {
+        font-size: 1.2rem;
+    }
+
+    .intro-guide-footer .intro-primary-btn {
+        width: 100%;
+    }
+}
+
+/* 모든 아코디언의 공통 전환 효과 */
+.accordion-trigger,
+.task-group-header {
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* 주간 숙제, 주간 보스, 커스텀 숙제 */
+.accordion-trigger:hover {
+    background-color: var(--nav-bg);
+    color: var(--primary-color);
+}
+
+/* 일일 숙제 전체 헤더 */
+.task-group-header:hover {
+    background-color: var(--nav-bg);
+    color: var(--primary-color);
+}
+
+/* 일일 숙제 내부 요소도 함께 색상 변경 */
+.task-group-header:hover .daily-group-title,
+.task-group-header:hover #filter-label,
+.task-group-header:hover .accordion-status-text {
+    color: var(--primary-color);
+}
+
+/* 일일 숙제 접기 버튼 자체의 별도 배경 효과 제거 */
+.task-group-header .accordion-trigger:hover {
+    background-color: transparent;
+    color: var(--primary-color);
+}

@@ -375,13 +375,13 @@ if (searchForm) {
             updateFavoriteButtonState(basicData.character_name);
 
             if (schedulerData) {
-                cachedSchedulerData = schedulerData;
+                cachedSchedulerData = schedulerData || {};
 
                 const onlyRegistered = completedFilterCheckbox
                     ? completedFilterCheckbox.checked
                     : true;
 
-                renderAllTasks(schedulerData, onlyRegistered);
+                renderAllTasks(cachedSchedulerData, onlyRegistered);
             }
 
             renderCustomTasksForCharacter(basicData.character_name);
@@ -409,67 +409,166 @@ if (searchForm) {
 }
 
 
+
 function renderAllTasks(schedulerData, onlyRegistered) {
-    const dailyListContainer = document.getElementById('daily-quest-list');
-    if (dailyListContainer && schedulerData.daily_contents) {
-        dailyListContainer.innerHTML = '';
-        schedulerData.daily_contents.forEach(item => {
-            if (onlyRegistered && item.registration_flag !== 'true') return;
-            const chip = document.createElement('div');
-            let isCompleted = item.type === 'quest' ? item.quest_state === '2' : item.now_count >= item.max_count && item.max_count > 0;
-            chip.className = `task-chip ${isCompleted ? 'completed' : ''}`;
-            let displayText = item.content_name;
-            if (item.content_name === '몬스터파크') displayText = `몬스터파크 (${item.now_count}/${item.max_count})`;
-            chip.setAttribute('aria-label', `${displayText}${isCompleted ? ', 완료됨' : ', 미완료'}`);
-            chip.innerHTML = `<span>${displayText}${isCompleted ? ' [완료]' : ' [미완료]'}</span>`;
-            dailyListContainer.appendChild(chip);
-        });
+
+    const emptyMessage = '인게임에 등록된 항목이 없거나 조회할 수 있는 데이터가 없습니다.';
+
+    // 빈 데이터 안내 문구 생성
+    function showEmptyMessage(container) {
+        if (!container) return;
+
+        const message = document.createElement('span');
+        message.className = 'task-empty-message';
+        message.textContent = emptyMessage;
+
+        container.appendChild(message);
     }
 
+    // ==========================================
+    // 일일 숙제
+    // ==========================================
+    const dailyListContainer = document.getElementById('daily-quest-list');
+
+    if (dailyListContainer) {
+        dailyListContainer.innerHTML = '';
+
+        const dailyContents = Array.isArray(schedulerData.daily_contents)
+            ? schedulerData.daily_contents
+            : [];
+
+        const filteredDaily = dailyContents.filter(item =>
+            !onlyRegistered || item.registration_flag === 'true'
+        );
+
+        if (filteredDaily.length === 0) {
+            showEmptyMessage(dailyListContainer);
+        } else {
+            filteredDaily.forEach(item => {
+                const chip = document.createElement('div');
+
+                const isCompleted = item.type === 'quest'
+                    ? item.quest_state === '2'
+                    : item.now_count >= item.max_count && item.max_count > 0;
+
+                chip.className = `task-chip ${isCompleted ? 'completed' : ''}`;
+
+                let displayText = item.content_name || '이름 없음';
+
+                if (item.content_name === '몬스터파크') {
+                    displayText = `몬스터파크 (${item.now_count}/${item.max_count})`;
+                }
+
+                chip.setAttribute(
+                    'aria-label',
+                    `${displayText}${isCompleted ? ', 완료됨' : ', 미완료'}`
+                );
+
+                chip.innerHTML = `<span>${displayText}${isCompleted ? ' [완료]' : ' [미완료]'}</span>`;
+
+                dailyListContainer.appendChild(chip);
+            });
+        }
+    }
+
+    // ==========================================
+    // 주간 콘텐츠 (기존 기능 유지)
+    // ==========================================
     const weeklyContentsListContainer = document.getElementById('weekly-contents-list');
-    if (weeklyContentsListContainer && schedulerData.weekly_contents) {
+
+    if (weeklyContentsListContainer) {
         weeklyContentsListContainer.innerHTML = '';
-        schedulerData.weekly_contents.forEach(content => {
+
+        const weeklyContents = Array.isArray(schedulerData.weekly_contents)
+            ? schedulerData.weekly_contents
+            : [];
+
+        weeklyContents.forEach(content => {
             if (onlyRegistered && content.registration_flag !== 'true') return;
+
             const chip = document.createElement('div');
-            let isCompleted = content.now_count > 0;
-            let displayText = content.content_name;
-            if (!content.content_name.includes('에픽 던전') && content.max_count > 0) {
+            const isCompleted = content.now_count > 0;
+
+            let displayText = content.content_name || '이름 없음';
+
+            if (
+                content.content_name &&
+                !content.content_name.includes('에픽 던전') &&
+                content.max_count > 0
+            ) {
                 displayText = `${content.content_name} (${content.now_count}/${content.max_count})`;
             }
+
             chip.className = `task-chip ${isCompleted ? 'completed' : ''}`;
-            chip.setAttribute('aria-label', `${displayText}${isCompleted ? ', 완료됨' : ', 미완료'}`);
+            chip.setAttribute(
+                'aria-label',
+                `${displayText}${isCompleted ? ', 완료됨' : ', 미완료'}`
+            );
+
             chip.innerHTML = `<span>${displayText}${isCompleted ? ' [완료]' : ' [미완료]'}</span>`;
+
             weeklyContentsListContainer.appendChild(chip);
         });
     }
 
+    // ==========================================
+    // 주간 보스
+    // ==========================================
     const weeklyBossListContainer = document.getElementById('weekly-boss-list');
     const weeklyBossTitle = document.getElementById('weekly-boss-title');
-    if (weeklyBossListContainer && schedulerData.boss_contents) {
-        if (weeklyBossTitle && schedulerData.weekly_boss_clear_count !== undefined) {
-            weeklyBossTitle.textContent = `주간 보스 (${schedulerData.weekly_boss_clear_count}/${schedulerData.weekly_boss_clear_limit_count})`;
+
+    if (weeklyBossListContainer) {
+
+        if (
+            weeklyBossTitle &&
+            schedulerData.weekly_boss_clear_count !== undefined
+        ) {
+            weeklyBossTitle.textContent =
+                `주간 보스 (${schedulerData.weekly_boss_clear_count}/${schedulerData.weekly_boss_clear_limit_count})`;
         }
+
         weeklyBossListContainer.innerHTML = '';
-        schedulerData.boss_contents
-            .filter(boss => boss.cycle === 'bossWeekly')
-            .forEach(boss => {
-                if (onlyRegistered && boss.registration_flag !== 'true') return;
+
+        const bossContents = Array.isArray(schedulerData.boss_contents)
+            ? schedulerData.boss_contents
+            : [];
+
+        const filteredBosses = bossContents.filter(boss =>
+            boss.cycle === 'bossWeekly' &&
+            (!onlyRegistered || boss.registration_flag === 'true')
+        );
+
+        if (filteredBosses.length === 0) {
+            showEmptyMessage(weeklyBossListContainer);
+        } else {
+            filteredBosses.forEach(boss => {
+
                 const chip = document.createElement('div');
                 const isCompleted = boss.complete_flag === 'true';
+
                 chip.className = `task-chip boss-chip ${isCompleted ? 'completed' : ''}`;
+
                 let badgeClass = 'normal';
+
                 if (boss.difficulty === 'easy') badgeClass = 'easy';
                 else if (boss.difficulty === 'normal') badgeClass = 'normal';
                 else if (boss.difficulty === 'hard') badgeClass = 'hard';
                 else if (boss.difficulty === 'chaos') badgeClass = 'chaos';
                 else if (boss.difficulty === 'extreme') badgeClass = 'extreme';
-                const badgeText = boss.difficulty.charAt(0).toUpperCase();
-                chip.innerHTML = `<span class="badge ${badgeClass}">${badgeText}</span><span>${boss.content_name}</span>`;
+
+                const badgeText = (boss.difficulty || 'normal').charAt(0).toUpperCase();
+
+                chip.innerHTML = `
+                    <span class="badge ${badgeClass}">${badgeText}</span>
+                    <span>${boss.content_name || '이름 없음'}</span>
+                `;
+
                 weeklyBossListContainer.appendChild(chip);
             });
+        }
     }
 }
+
 
 // ==========================================
 //  즐겨찾기 시스템 (localStorage)
